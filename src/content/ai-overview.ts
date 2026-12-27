@@ -8,7 +8,7 @@ const HEADINGS = '[role="heading"], h1, h2, h3';
 
 
 /**
- * overview_targetを文字列マッチでで検索して親方向にたどる
+ * 見出しを文字列マッチで検索して親方向にたどる
  * #rcnt
  └─ [role=main]                  #rso を含むので、ここで止まる
     ├─ div
@@ -38,7 +38,7 @@ function findOutermostBlock(heading: Element): Element | null {
   if (!rso) return null;
   let block: Element | null = null;
   for (let el: Element | null = heading; el && el !== document.body; el = el.parentElement) {
-    // data-heveidが入ったらblockに入れる、rcntとrsoが門番
+    // data-hveidが入ったらblockに入れる、rcntとrsoが門番
     if (el.contains(rso)) break;
     if (el.hasAttribute('data-hveid')) block = el;
     if (el.parentElement?.id === 'rcnt') break;
