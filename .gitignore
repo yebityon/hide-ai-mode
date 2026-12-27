@@ -1,2 +1,6 @@
-icons
+icons/*
+!icons/hide-ai-[0-9]*.png
 web-ext-artifacts
+node_modules
+dist
+test/snapshots
