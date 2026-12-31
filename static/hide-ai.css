@@ -1,0 +1,17 @@
+/*
+ * The content script marks AI tabs, overviews and the sidebar. It never
+ * touches inline styles.
+ * Visibility is driven by the classes it puts on <html>, so toggling a
+ * setting is a single class flip instead of a rescan.
+ */
+html.hide-ai-tab-on .hide-ai-tab-target {
+  display: none !important;
+}
+
+html.hide-ai-overview-on .hide-ai-overview-target {
+  display: none !important;
+}
+
+html.hide-ai-sidebar-on .hide-ai-sidebar-target {
+  display: none !important;
+}

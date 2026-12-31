@@ -1,0 +1,25 @@
+{
+  "name": "hide-ai-mode",
+  "private": true,
+  "description": "Firefox extension that hides Google AI Mode, AI Overview and the AI Mode sidebar",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p scripts/tsconfig.json && tsc -p test/tsconfig.json",
+    "build": "npm run typecheck && node scripts/build.ts",
+    "test": "node --test test/*.test.ts",
+    "test:watch": "node scripts/test-watch.ts",
+    "test:v2": "node --test test/sidebar-v2.test.ts",
+    "test:v2:watch": "node scripts/test-watch.ts test/sidebar-v2.test.ts"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "143.0.1",
+    "@types/jsdom": "28.0.3",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "jsdom": "28.1.0",
+    "typescript": "7.1.2"
+  }
+}
