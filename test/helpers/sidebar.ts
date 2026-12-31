@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
-import { ROOT, SIDEBAR_ON, loadHtml, pageHtml, tick, virtualConsole } from './page.ts';
+import { PAGE_URL, ROOT, SIDEBAR_ON, loadHtml, pageHtml, tick, virtualConsole } from './page.ts';
 
 export type SidebarPage = {
   document: Document;
@@ -36,7 +36,7 @@ export function withModule(file: string): SidebarLoader {
   }).then(result => result.outputFiles[0].text);
 
   return async html => {
-    const dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole });
+    const dom = new JSDOM(html, { url: PAGE_URL, runScripts: 'outside-only', virtualConsole });
     dom.window.document.documentElement.classList.add(SIDEBAR_ON);
     dom.window.eval(await code);
     const mod: unknown = Reflect.get(dom.window, GLOBAL);

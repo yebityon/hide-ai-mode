@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  FORM_LOGO, HISTORY, JA_FORM_LOGO, JA_HOME, JA_LOGO, JA_SIDEBAR, LOGO, OPEN_BTN, PAGE, PANEL, RAIL,
+  DOODLE_FORM_LOGO, DOODLE_LOGO, DOODLE_TITLE, FORM_LOGO, HISTORY, JA_FORM_LOGO, JA_HOME, JA_LOGO, JA_SIDEBAR, LOGO,
+  OPEN_BTN, PAGE, PANEL, RAIL,
 } from '../fixtures/sidebar.ts';
 import {
   SIDEBAR_TARGET, assertHidden, assertNotTargeted, assertTargeted, assertVisible, parsePage, query,
@@ -148,6 +149,52 @@ export function sidebarMarkingTests(load: SidebarLoader): void {
         <script>var x = 1;</script><style>p{color:red}</style><p>本文</p></div>`);
       assertTargeted(document, '#i7');
       assertVisible(document, '#o7');
+    });
+  });
+
+  describe('sidebar logo on a doodle day', () => {
+    const links = `<a href="https://www.google.com/webhp" aria-label="${DOODLE_TITLE}"><img alt="${DOODLE_TITLE}"></a>` +
+      `<a href="https://www.google.com/webhp" aria-label="${DOODLE_TITLE}"><img alt="${DOODLE_TITLE}"></a>`;
+
+    it('targets the outermost wrapper when a doodle replaces both links', async () => {
+      const { document } = await openPage(load, DOODLE_LOGO() + DOODLE_FORM_LOGO + PAGE());
+      assertTargeted(document, '#dlogo-wrap');
+      assertHidden(document, '#dlogo-g', '#dlogo-word');
+    });
+
+    it('keeps the search box doodle, which links to the same home page', async () => {
+      const { document } = await openPage(load, DOODLE_LOGO() + DOODLE_FORM_LOGO + PAGE());
+      assertVisible(document, '#dsf', '#dform-logo', '#home', '#og-te', '#sf', '#rso', '#result');
+    });
+
+    it('gives the same result whatever the title, the image and every generated value are', async () => {
+      const other = (html: string) => html.replaceAll(DOODLE_TITLE, 'Another doodle').replace(/<img [^>]*>/g, '<svg aria-hidden="true"></svg>');
+      const { document } = await openPage(load, other(DOODLE_LOGO('-changed')) + other(DOODLE_FORM_LOGO));
+      assertTargeted(document, '#dlogo-wrap');
+      assertVisible(document, '#dform-logo');
+    });
+
+    it('gives the same result on google.co.jp', async () => {
+      const jp = (html: string) => html.replaceAll('https://www.google.com/', 'https://www.google.co.jp/');
+      const { document } = await openPage(load, jp(DOODLE_LOGO()) + jp(DOODLE_FORM_LOGO));
+      assertTargeted(document, '#dlogo-wrap');
+      assertVisible(document, '#dform-logo');
+    });
+
+    it('stops below an ancestor with text or another link', async () => {
+      const { document } = await openPage(load, `
+        <div id="do1"><div id="di1">${links}</div><p>本文</p></div>
+        <div id="do2"><div id="di2">${links}</div><a href="/x" id="x">x</a></div>`);
+      assertTargeted(document, '#di1', '#di2');
+      assertVisible(document, '#do1', '#do2', '#x');
+    });
+
+    it('never hides a home link with text, an image link to another page, or a home link in the results', async () => {
+      const { document } = await openPage(load, `
+        <div id="t1"><a href="https://www.google.com/webhp?hl=ja" id="text-home">Google</a></div>
+        <div id="t2"><a href="https://www.google.com/search?q=x" aria-label="${DOODLE_TITLE}" id="other-page"><img alt="${DOODLE_TITLE}"></a></div>
+        <div id="rso"><a href="https://www.google.com/webhp" id="in-rso"><img alt=""></a></div>`);
+      assertVisible(document, '#text-home', '#other-page', '#in-rso');
     });
   });
 
