@@ -68,6 +68,18 @@ export const JA_LOGO = (v = '') => LOGO(v).replace('Go to Google Home', 'Google 
 
 export const JA_FORM_LOGO = FORM_LOGO.replace('Go to Google Home', 'Google ホームへ');
 
+export const DOODLE_TITLE = '2026年の大晦日';
+
+// The sidebar's logo group on a doodle day: both links carry the doodle's title, which changes with every doodle.
+export const DOODLE_LOGO = (v = '') => `
+  <div data-below-delight jsname="yeSxwc${v}" class="LZ2xrf${v}" id="dlogo-wrap"><div class="TZtsVb${v}">
+    <div class="Xxaq7d${v} iZUKEe${v} TlvHke${v}" jsname="DPgPjf${v}"><a href="https://www.google.com/webhp?hl=ja&amp;sa=X" aria-label="${DOODLE_TITLE}" id="dlogo-g"><img alt="${DOODLE_TITLE}" data-doodle="1" src="/logos/doodles/2026/a.gif"></a></div>
+    <div class="ClyRp${v} IZFsxc${v}"><a href="https://www.google.com/webhp?hl=ja&amp;sa=X" aria-label="${DOODLE_TITLE}" id="dlogo-word"><img height="33" width="92" loading="lazy" alt="${DOODLE_TITLE}" data-doodle="1" src="/logos/doodles/2026/b.png"></a></div>
+  </div></div>`;
+
+// The search box logo becomes the doodle too. Its link has no label and points to the same home page.
+export const DOODLE_FORM_LOGO = `<form id="dsf" role="search"><div><div class="logo"><a href="https://www.google.com/webhp?hl=ja&amp;sa=X" id="dform-logo"><img alt="${DOODLE_TITLE}" data-doodle="1" src="/logos/doodles/2026/c.png"></a></div></div><textarea name="q"></textarea></form>`;
+
 // Japanese homepage: the logo group and the strip share one rail, and the logo group carries style sheets.
 export const JA_HOME = (v = '') => `
   <div id="home-wrap"><div jscontroller="r8E4Ze${v}" class="X1pLC${v}" id="home-rail"><div class="HxXCXc${v}"><header class="RHL8Vb${v}">

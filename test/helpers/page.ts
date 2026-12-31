@@ -5,6 +5,9 @@ import { JSDOM, VirtualConsole, type DOMWindow } from 'jsdom';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
+// Not about:blank: a relative href has no pathname there, unlike on a Google page.
+export const PAGE_URL = 'https://www.google.com/search?q=test';
+
 export const SIDEBAR_ON = 'hide-ai-sidebar-on';
 export const SIDEBAR_TARGET = 'hide-ai-sidebar-target';
 export const OVERVIEW_ON = 'hide-ai-overview-on';
@@ -63,7 +66,7 @@ export function loadPage(body: string, stored: Partial<Settings> = {}): Promise<
 
 export async function loadHtml(html: string, stored: Partial<Settings> = {}): Promise<Page> {
   const code = await contentScript();
-  const dom = new JSDOM(html, { runScripts: 'outside-only', virtualConsole });
+  const dom = new JSDOM(html, { url: PAGE_URL, runScripts: 'outside-only', virtualConsole });
   const saved = { ...stored };
   const listeners: StorageListener[] = [];
   Object.assign(dom.window, {
