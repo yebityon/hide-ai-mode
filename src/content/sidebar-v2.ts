@@ -13,6 +13,27 @@ const SIDEBAR_STRIP = {
   partLabels: ['Open sidebar', 'New thread', 'Settings'],
 };
 
+const SIDEBAR_STRIP_JA = {
+  selector: 'button, [role="button"]',
+  labels: ['サイドバーを開く'],
+  partLabels: ['サイドバーを開く', '新しいスレッド', '設定'],
+};
+
+// 「Google ホームへ」は検索ボックスのロゴにもあるので、labels に入れず requiredPartLabel で確かめる。
+const SIDEBAR_LOGO = {
+  selector: 'a',
+  labels: ['Google Search'],
+  partLabels: ['Google Search', 'Go to Google Home'],
+  requiredPartLabel: 'Go to Google Home',
+};
+
+const SIDEBAR_LOGO_JA = {
+  selector: 'a',
+  labels: ['Google 検索'],
+  partLabels: ['Google 検索', 'Google ホームへ'],
+  requiredPartLabel: 'Google ホームへ',
+};
+
 const MUST_BE_PARTS_CONTENT = 'a, button, input, select, textarea, img, iframe, video, ' +
   '[role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
 
@@ -82,7 +103,7 @@ function isGroupPart(node: Element, partLabels: readonly string[]): boolean {
   if (!texts.every(text => isPartText(text, partLabels))) return false;
 
   const elements = [...node.querySelectorAll(MUST_BE_PARTS_CONTENT)]
-    .filter(el => !isInMarkedOrMenu(el, menus));
+    .filter(el => !isInMarkedOrMenu(el, menus) && !isInPart(el, partLabels));
   return elements.every(
     selector => isPartElement(selector, partLabels)
   );
@@ -96,6 +117,8 @@ function isUnSafeToHide(el: Element): boolean {
 export function markAiSidebar(): void {
   markAiSidebarPanel();
   markAiSidbarHistoryButton();
+  markAiSidebarLogo();
+  markAiSidebarDoodle();
 }
 
 function markAiSidebarPanel() {
@@ -104,6 +127,37 @@ function markAiSidebarPanel() {
 
 function markAiSidbarHistoryButton() {
   addHideClassToTargetAndParent(SIDEBAR_STRIP, isGroupPart);
+  addHideClassToTargetAndParent(SIDEBAR_STRIP_JA, isGroupPart);
+}
+
+function markAiSidebarLogo() {
+  addHideClassToTargetAndParent(SIDEBAR_LOGO, isGroupPart);
+  addHideClassToTargetAndParent(SIDEBAR_LOGO_JA, isGroupPart);
+}
+
+function isInPart(el: Element, partLabels: readonly string[]): boolean {
+  for (let p = el.parentElement; p !== null; p = p.parentElement) {
+    if (partLabels.includes(ariaLabelOf(p))) return true;
+  }
+  return false;
+}
+
+function isHomeLink(link: HTMLAnchorElement): boolean {
+  return link.pathname === '/webhp' && (link.hostname === 'www.google.com' || link.hostname === 'www.google.co.jp');
+}
+
+function markAiSidebarDoodle() {
+  document.querySelectorAll('a').forEach(link => {
+    if (isUnSafeToHide(link)) return;
+    if (!isHomeLink(link)) return;
+    const title = ariaLabelOf(link);
+    if (title === '') return;
+    const targetNode = findTargetParentNode(link, [title], isGroupPart);
+    // リンク1つだけでは、サイドバーのロゴか分からないので隠さない。
+    const pair = [...targetNode.querySelectorAll('a')].filter(a => isHomeLink(a) && ariaLabelOf(a) === title);
+    if (pair.length < 2) return;
+    targetNode.classList.add(SIDEBAR_TARGET);
+  });
 }
 
 function addHideClassToTargetNode({ selector, labels }: { selector: string; labels: string[] }): void {
@@ -113,6 +167,10 @@ function addHideClassToTargetNode({ selector, labels }: { selector: string; labe
     if (!labels.includes(ariaLabel)) return;
     matchNode.classList.add(SIDEBAR_TARGET);
   })
+}
+
+function holdsLabel(el: Element, label: string): boolean {
+  return [...el.querySelectorAll('[aria-label]')].some(c => ariaLabelOf(c) === label);
 }
 
 function findTargetParentNode(
@@ -128,7 +186,7 @@ function findTargetParentNode(
 }
 
 function addHideClassToTargetAndParent(
-  { selector, labels, partLabels }: { selector: string; labels: string[]; partLabels: string[] },
+  { selector, labels, partLabels, requiredPartLabel }: { selector: string; labels: string[]; partLabels: string[]; requiredPartLabel?: string },
   isGroupPart: (node: Element, partLabels: readonly string[]) => boolean,
 ): void {
   document.querySelectorAll(selector).forEach(matchNode => {
@@ -136,6 +194,7 @@ function addHideClassToTargetAndParent(
     const ariaLabel = ariaLabelOf(matchNode);
     if (!labels.includes(ariaLabel)) return;
     const targetNode = findTargetParentNode(matchNode, partLabels, isGroupPart);
+    if (requiredPartLabel !== undefined && !holdsLabel(targetNode, requiredPartLabel)) return;
     targetNode.classList.add(SIDEBAR_TARGET);
   });
   return;

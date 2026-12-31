@@ -1,7 +1,7 @@
 import { DEFAULTS, loadSettings, onSettingsChanged, type Settings } from './settings';
 import { TAB_ON, markAiTab } from './content/ai-tab';
 import { OVERVIEW_ON, markAiOverview } from './content/ai-overview';
-import { SIDEBAR_ON, markAiSidebar } from './content/sidebar';
+import { SIDEBAR_ON, markAiSidebar } from './content/sidebar-v2';
 
 function applyClasses(settings: Settings): void {
   const root = document.documentElement;
