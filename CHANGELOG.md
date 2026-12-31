@@ -2,6 +2,15 @@
 
 Hide Google AI Mode のバージョンごとの変更履歴です。
 
+## [v3.0.0] - 2026-12-31
+
+### 追加
+- 「AI モード」のサイドバー（開いた状態の履歴パネル、閉じた状態のボタン列、「AI モードの検索履歴」ボタン、サイドバー内の Google ロゴ）の非表示に対応（英語・日本語のページ。ロゴは Doodle の日も対象）
+- ツールバーのポップアップにサイドバーのオン・オフ設定を追加（初期設定は非表示）
+
+### 変更
+- TypeScript で書き直し、esbuild でビルドする構成に変更（`npm run build` で `dist/` に出力）
+
 ## [v2.1.1] - 2026-09-27
 
 ### 修正
@@ -30,6 +39,7 @@ Hide Google AI Mode のバージョンごとの変更履歴です。
 - 初回リリース
 - Google 検索結果の「AI モード」タブを非表示にする機能（日本語・英語・韓国語対応）
 
+[v3.0.0]: https://github.com/yebityon/hide-ai-mode/releases/tag/v3.0.0
 [v2.1.1]: https://github.com/yebityon/hide-ai-mode/releases/tag/v2.1.1
 [v2.1.0]: https://github.com/yebityon/hide-ai-mode/releases/tag/v2.1.0
 [v2.0.0]: https://github.com/yebityon/hide-ai-mode/releases/tag/v2.0.0
