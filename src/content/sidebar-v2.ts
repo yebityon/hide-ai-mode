@@ -1,4 +1,4 @@
-import { ariaLabelOf } from "./text";
+import { ariaLabelOf, normalizeText } from "./text";
 
 export const SIDEBAR_ON = 'hide-ai-sidebar-on';
 const SIDEBAR_TARGET = 'hide-ai-sidebar-target';
@@ -29,13 +29,46 @@ const SIDEBAR_HISTORY_PANEL = {
   labels: ['AI Mode history', 'AI モードの履歴', 'AI モードの検索履歴'],
 };
 
+const SIDEBAR_STRIP = {
+  selector: 'button, [role="button"]',
+  labels: ['Open sidebar'],
+  group: ['Open sidebar', 'New thread', 'Settings'],
+};
 
-export function markAiSidebar(): void {
-  markAiSidebarPanel();
+const MUST_BE_PARTS_CONTENT = 'a, button, input, select, textarea, img, iframe, video, ' +
+  '[role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
+
+
+function isMarked(el: Element): boolean {
+  return el.closest(`.${SIDEBAR_TARGET}`) !== null;
 }
 
-function markAiSidebarPanel() {
-  addHideClassToTargetNode(SIDEBAR_HISTORY_PANEL);
+function textNodesOf(el: Element): Node[] {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes: Node[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
+  return nodes;
+}
+
+function isPartText(node: Node, labels: readonly string[], isOwned: (node: Element) => boolean): boolean {
+  const text = normalizeText(node.textContent);
+  if (text === '' || labels.includes(text)) return true;
+  const parent = node.parentElement;
+  return parent !== null && (parent.matches('style, script') || isOwned(parent));
+}
+
+function isGroupPart(node: Element, labels: readonly string[]): boolean {
+  if (isUnSafeToHide(node)) return false;
+  // nodeの子孫のテキストは、すべて空白か labels のどれかである。
+  // ただし style/script の中と、印の付いた要素の中のテキストは数えない。
+  if (!textNodesOf(node).every(text => isPartText(text, labels, isMarked))) return false;
+  // nodeの子孫のうちMUST_BE_PARTS_CONTENTに一致する要素は
+  // すべて起点となるaria-label を持つ。その値は labels のどれかである。
+  return [
+    ...node.querySelectorAll(MUST_BE_PARTS_CONTENT)
+  ].every(
+    selector => labels.includes(ariaLabelOf(selector))
+  );
 }
 
 function isUnSafeToHide(el: Element): boolean {
@@ -43,6 +76,18 @@ function isUnSafeToHide(el: Element): boolean {
   return (el.matches('body, form') || el.closest('#rso') !== null || el.querySelector('#rso,form') !== null);
 }
 
+export function markAiSidebar(): void {
+  markAiSidebarPanel();
+  markAiSidbarHistoryButton();
+}
+
+function markAiSidebarPanel() {
+  addHideClassToTargetNode(SIDEBAR_HISTORY_PANEL);
+}
+
+function markAiSidbarHistoryButton() {
+  addHideClassToTargetAndParent(SIDEBAR_STRIP, isGroupPart);
+}
 
 function addHideClassToTargetNode({ selector, labels }: { selector: string; labels: string[] }): void {
   document.querySelectorAll(selector).forEach(matchNode => {
@@ -53,4 +98,29 @@ function addHideClassToTargetNode({ selector, labels }: { selector: string; labe
   })
 }
 
+function findTargetParentNode(
+  matchNode: Element,
+  labels: readonly string[],
+  isGroupPart: (node: Element, labels: readonly string[]) => boolean, 
+  ): Element {
+  let targetNode = matchNode;
+  for (let prt = matchNode.parentElement; prt != null && isGroupPart(prt, labels); prt = prt.parentElement) {
+    targetNode = prt;
+  }
+  return targetNode;
+}
+
+function addHideClassToTargetAndParent(
+  { selector, labels, group }: { selector: string; labels: string[]; group: string[] },
+  isGroupPart: (node: Element, labels: readonly string[]) => boolean,
+): void {
+  document.querySelectorAll(selector).forEach(matchNode => {
+    if (isUnSafeToHide(matchNode)) return;
+    const ariaLabel = ariaLabelOf(matchNode);
+    if (!labels.includes(ariaLabel)) return;
+    const targetNode = findTargetParentNode(matchNode, group, isGroupPart);
+    targetNode.classList.add(SIDEBAR_TARGET);
+  });
+  return;
+}
 
